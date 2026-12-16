@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f766e" />
+  <meta name="theme-color" content="#065f46" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="معمل البيرق" />
@@ -12,37 +13,66 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
   <script>
-    // توليد أيقونة التطبيق وملف Manifest تلقائياً ليعمل كتطبيق هاتف مستقل PWA
+    // توليد أيقونة PNG صافية وملف Manifest مستقل بدون علامات خارجية
     (function () {
-      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-        <defs>
-          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#059669"/>
-            <stop offset="100%" stop-color="#065f46"/>
-          </linearGradient>
-        </defs>
-        <rect width="512" height="512" rx="110" fill="url(#g)"/>
-        <rect x="28" y="28" width="456" height="456" rx="88" fill="none" stroke="#a7f3d0" stroke-width="6" stroke-dasharray="14 10"/>
-        <text x="256" y="285" font-family="sans-serif" font-size="160" font-weight="bold" fill="#ffffff" text-anchor="middle">البيرق</text>
-      </svg>`;
-      const iconUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgIcon)));
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 512, 512);
+      grad.addColorStop(0, '#059669');
+      grad.addColorStop(1, '#064e3b');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(0, 0, 512, 512, 108);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(209, 250, 229, 0.65)';
+      ctx.lineWidth = 6;
+      ctx.setLineDash([14, 10]);
+      ctx.beginPath();
+      ctx.roundRect(24, 24, 464, 464, 88);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 124px Cairo, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('البيرق', 256, 265);
+
+      const pngUrl = canvas.toDataURL('image/png');
+
+      const linkIcon = document.createElement('link');
+      linkIcon.rel = 'icon';
+      linkIcon.type = 'image/png';
+      linkIcon.href = pngUrl;
+      document.head.appendChild(linkIcon);
+
       const linkApple = document.createElement('link');
       linkApple.rel = 'apple-touch-icon';
-      linkApple.href = iconUrl;
+      linkApple.href = pngUrl;
       document.head.appendChild(linkApple);
 
       const manifest = {
         name: 'معمل البيرق - نظام القاصة',
         short_name: 'معمل البيرق',
-        start_url: './',
+        id: '/al-bayraq/',
+        start_url: '/al-bayraq/',
+        scope: '/al-bayraq/',
         display: 'standalone',
-        background_color: '#f8faf9',
+        display_override: ['standalone', 'window-controls-overlay'],
+        background_color: '#f6f9f7',
         theme_color: '#065f46',
         dir: 'rtl',
         lang: 'ar',
-        icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
+        icons: [
+          { src: pngUrl, sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: pngUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+        ]
       };
-      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
       const linkManifest = document.createElement('link');
       linkManifest.rel = 'manifest';
       linkManifest.href = URL.createObjectURL(manifestBlob);
@@ -84,7 +114,6 @@
       background-size: 22px 22px;
     }
 
-    /* زخرفة وتطريز إسلامي/هندسي خفيف */
     .embroidered-box {
       position: relative;
       background: var(--surface);
@@ -125,7 +154,6 @@
       fill: none;
     }
 
-    /* شاشة تسجيل الدخول */
     #login-screen {
       position: fixed;
       inset: 0;
@@ -170,11 +198,10 @@
       margin-bottom: 22px;
     }
 
-    /* الهيدر العلوي */
     .app-header {
       background: var(--surface);
       border-bottom: 1.5px solid var(--green-border);
-      padding: 14px 16px;
+      padding: 12px 16px;
       position: sticky;
       top: 0;
       z-index: 100;
@@ -191,14 +218,14 @@
     }
 
     .brand-title {
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 900;
       color: var(--text-main);
       line-height: 1.2;
     }
 
     .brand-sub {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--green-mid);
       font-weight: 700;
     }
@@ -228,7 +255,45 @@
       padding: 14px;
     }
 
-    /* شريط الأيقونات الرئيسية */
+    /* شريط الشهر والسنة النشط */
+    .period-bar {
+      background: #ffffff;
+      border: 1.5px solid var(--green-border);
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .period-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 900;
+      font-size: 0.92rem;
+      color: var(--green-dark);
+    }
+
+    .period-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .period-select {
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      font-size: 0.82rem;
+      font-weight: 800;
+      background: #f8fafc;
+      color: var(--text-main);
+    }
+
     .tabs-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -281,7 +346,6 @@
       background: #f0fdf4;
     }
 
-    /* النماذج والحقول */
     .section-card {
       padding: 18px 16px;
       margin-bottom: 16px;
@@ -390,7 +454,6 @@
       border: 1px solid #fecaca;
     }
 
-    /* بطاقة الباقي في القاصة */
     .safe-hero {
       background: linear-gradient(135deg, #065f46 0%, #047857 100%);
       color: #ffffff;
@@ -436,7 +499,6 @@
       margin-bottom: 8px;
     }
 
-    /* سجل الحركات */
     .record-card {
       background: #ffffff;
       border: 1.5px solid #e5e7eb;
@@ -502,7 +564,6 @@
       cursor: pointer;
     }
 
-    /* الشريط السفلي للهاتف */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -537,7 +598,6 @@
       background: #ecfdf5;
     }
 
-    /* النوافذ المنبثقة */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -582,7 +642,6 @@
 </head>
 <body>
 
-  <!-- إشعار منبثق -->
   <div id="toast" class="toast"></div>
 
   <!-- شاشة تسجيل الدخول -->
@@ -643,6 +702,18 @@
     </header>
 
     <div class="container">
+      <!-- شريط اختيار الشهر والسنة -->
+      <div class="period-bar">
+        <div class="period-badge">
+          <span id="active-period-label">الشهر الحالي:</span>
+          <span id="period-status-tag" style="font-size:0.75rem; background:#d1fae5; color:#064e3b; padding:2px 8px; border-radius:99px;">نشط</span>
+        </div>
+        <div class="period-controls">
+          <select id="period-selector" class="period-select" onchange="switchPeriod(this.value)"></select>
+          <button class="mini-btn" style="background:#ecfdf5; border-color:#6ee7b7; color:#064e3b;" onclick="goToCurrentPeriod()">الشهر الحالي</button>
+        </div>
+      </div>
+
       <!-- شبكة الأيقونات -->
       <div id="icons-grid" class="tabs-grid"></div>
 
@@ -687,6 +758,30 @@
     </div>
   </div>
 
+  <!-- نافذة إغلاق الشهر وترحيل الختامي -->
+  <div id="close-month-modal" class="modal-backdrop">
+    <div class="embroidered-box modal-box">
+      <h3 style="font-size:1.1rem; font-weight:900; margin-bottom:8px; color:var(--green-dark);">إغلاق الشهر وبدء شهر جديد</h3>
+      <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:14px; line-height:1.6;">
+        سيتم حفظ سجل الشهر الحالي في الأرشيف، وترحيل <strong>الختامي (الباقي في القاصة)</strong> كـ <strong>مبلغ افتتاحي</strong> في قسم <strong>الفلوس الواردة</strong> للشهر التالي.
+      </p>
+      <div class="row-2">
+        <div class="form-group">
+          <label class="form-label">السنة الجديدة</label>
+          <input type="number" id="next-year-input" class="form-control" inputmode="numeric" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">الشهر الجديد (1 - 12)</label>
+          <select id="next-month-input" class="form-control"></select>
+        </div>
+      </div>
+      <div class="row-2" style="margin-top:14px;">
+        <button class="btn btn-primary" onclick="confirmCloseAndStartNextMonth()">ترحيل وبدء الشهر</button>
+        <button class="btn btn-outline" onclick="closeModal('close-month-modal')">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
   <!-- نافذة إرسال واتساب -->
   <div id="wa-modal" class="modal-backdrop">
     <div class="embroidered-box modal-box">
@@ -703,7 +798,7 @@
       </div>
       <div class="form-group">
         <label class="form-label">نص الرسالة</label>
-        <textarea id="wa-message-text" class="form-control" rows="5"></textarea>
+        <textarea id="wa-message-text" class="form-control" rows="6"></textarea>
       </div>
       <div class="row-2">
         <button class="btn btn-whatsapp" onclick="sendWhatsAppNow()">إرسال الآن</button>
@@ -713,8 +808,26 @@
   </div>
 
   <script>
-    // البيانات الافتراضية والإعدادات
-    const STORAGE_KEY = 'al_bayraq_app_v2';
+    const STORAGE_KEY = 'al_bayraq_app_v3';
+    const MONTH_NAMES = [
+      'يناير (كانون الثاني)', 'فبراير (شباط)', 'مارس (آذار)', 'أبريل (نيسان)',
+      'مايو (أيار)', 'يونيو (حزيران)', 'يوليو (تموز)', 'أغسطس (آب)',
+      'سبتمبر (أيلول)', 'أكتوبر (تشرين الأول)', 'نوفمبر (تشرين الثاني)', 'ديسمبر (كانون الأول)'
+    ];
+
+    function getRealCurrentPeriodKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function formatPeriodLabel(key) {
+      const [y, m] = key.split('-');
+      const idx = parseInt(m, 10) - 1;
+      return `${MONTH_NAMES[idx] || m} ${y}`;
+    }
+
+    const initialKey = getRealCurrentPeriodKey();
+
     const defaultData = {
       settings: {
         appName: 'معمل البيرق',
@@ -726,14 +839,24 @@
         ]
       },
       customCategories: [],
-      records: []
+      currentPeriod: initialKey,
+      periods: {
+        [initialKey]: {
+          records: []
+        }
+      }
     };
 
     let appData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultData;
     if (!appData.settings) appData.settings = defaultData.settings;
     if (!appData.customCategories) appData.customCategories = [];
-    if (!appData.records) appData.records = [];
+    if (!appData.periods) appData.periods = { [initialKey]: { records: [] } };
+    if (!appData.currentPeriod) appData.currentPeriod = initialKey;
+    if (!appData.periods[appData.currentPeriod]) {
+      appData.periods[appData.currentPeriod] = { records: [] };
+    }
 
+    let viewedPeriod = appData.currentPeriod;
     let currentTab = 'income';
     let clockInterval = null;
 
@@ -741,14 +864,20 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
     }
 
+    function getViewedRecords() {
+      if (!appData.periods[viewedPeriod]) {
+        appData.periods[viewedPeriod] = { records: [] };
+      }
+      return appData.periods[viewedPeriod].records;
+    }
+
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.style.display = 'block';
-      setTimeout(() => { t.style.display = 'none'; }, 2600);
+      setTimeout(() => { t.style.display = 'none'; }, 2700);
     }
 
-    // تنسيق التاريخ والوقت بنظام 12 ساعة (ص / م)
     function getNow12Hour() {
       const now = new Date();
       const yyyy = now.getFullYear();
@@ -766,7 +895,6 @@
       return Number(num || 0).toLocaleString('en-US') + ' ' + (appData.settings.currency || 'د.ع');
     }
 
-    // تسجيل الدخول
     function togglePassVisibility() {
       const inp = document.getElementById('login-pass');
       inp.type = inp.type === 'password' ? 'text' : 'password';
@@ -791,6 +919,43 @@
       document.getElementById('login-pass').value = '';
     }
 
+    function renderPeriodSelector() {
+      const sel = document.getElementById('period-selector');
+      const keys = Object.keys(appData.periods).sort().reverse();
+      if (!keys.includes(viewedPeriod)) keys.unshift(viewedPeriod);
+
+      sel.innerHTML = keys.map(k => {
+        const tag = k === appData.currentPeriod ? ' (الحالي)' : '';
+        return `<option value="${k}" ${k === viewedPeriod ? 'selected' : ''}>${formatPeriodLabel(k)}${tag}</option>`;
+      }).join('');
+
+      const isCurrent = viewedPeriod === appData.currentPeriod;
+      document.getElementById('active-period-label').textContent = formatPeriodLabel(viewedPeriod);
+      const badge = document.getElementById('period-status-tag');
+      if (isCurrent) {
+        badge.textContent = 'الشهر الحالي';
+        badge.style.background = '#d1fae5';
+        badge.style.color = '#064e3b';
+      } else {
+        badge.textContent = 'أرشيف سابق';
+        badge.style.background = '#fef3c7';
+        badge.style.color = '#92400e';
+      }
+    }
+
+    function switchPeriod(newKey) {
+      viewedPeriod = newKey;
+      renderPeriodSelector();
+      openTab(currentTab);
+    }
+
+    function goToCurrentPeriod() {
+      viewedPeriod = appData.currentPeriod;
+      renderPeriodSelector();
+      openTab(currentTab);
+      showToast('تم الرجوع إلى الشهر الحالي');
+    }
+
     function initApp() {
       document.getElementById('login-app-title').textContent = appData.settings.appName;
       document.getElementById('header-app-name').textContent = appData.settings.appName;
@@ -800,12 +965,13 @@
       if (sessionStorage.getItem('bayraq_auth') === '1') {
         document.getElementById('login-screen').classList.add('hidden');
         document.getElementById('main-app').classList.remove('hidden');
+        viewedPeriod = appData.currentPeriod;
+        renderPeriodSelector();
         renderIconsGrid();
         openTab(currentTab);
       }
     }
 
-    // الأيقونات الأساسية والمخصصة
     function getAllCategories() {
       const base = [
         {
@@ -907,9 +1073,8 @@
       }, 10000);
     }
 
-    // 1. واجهة الفلوس الواردة
     function renderIncomeView(container) {
-      const records = appData.records.filter(r => r.category === 'income').reverse();
+      const records = [...getViewedRecords()].filter(r => r.category === 'income').reverse();
       container.innerHTML = `
         <div class="embroidered-box section-card">
           <div class="section-header">
@@ -917,7 +1082,7 @@
               <div class="embroidered-icon" style="width:36px;height:36px;">
                 <svg viewBox="0 0 24 24"><path d="M12 3v18M5 14l7 7 7-7"/></svg>
               </div>
-              <span>تسجيل فلوس واردة</span>
+              <span>تسجيل فلوس واردة (${formatPeriodLabel(viewedPeriod)})</span>
             </div>
           </div>
 
@@ -953,7 +1118,7 @@
         </div>
 
         <h4 style="margin:12px 4px; font-weight:900;">سجل الواردات (${records.length})</h4>
-        ${records.length === 0 ? '<p style="text-align:center;color:var(--text-muted);padding:20px;">لا توجد مبالغ واردة مسجلة بعد.</p>' : records.map(r => `
+        ${records.length === 0 ? '<p style="text-align:center;color:var(--text-muted);padding:20px;">لا توجد مبالغ واردة مسجلة في هذا الشهر.</p>' : records.map(r => `
           <div class="record-card">
             <div class="record-top">
               <span class="record-title">من: ${r.from}</span>
@@ -995,7 +1160,7 @@
         datetime,
         notes
       };
-      appData.records.push(rec);
+      getViewedRecords().push(rec);
       saveData();
       showToast('تم حفظ المبلغ الوارد بنجاح');
       renderIncomeView(document.getElementById('tab-content'));
@@ -1006,9 +1171,10 @@
     }
 
     function prepareWhatsAppIncome(recId) {
-      const r = appData.records.find(x => x.id === recId);
+      const r = getViewedRecords().find(x => x.id === recId);
       if (!r) return;
       const msg = `*${appData.settings.appName} - إشعار قبض وارد*\n` +
+                  `الشهر: ${formatPeriodLabel(viewedPeriod)}\n` +
                   `• *وارد من:* ${r.from}\n` +
                   `• *المبلغ:* ${formatMoney(r.amount)}\n` +
                   `• *المستلم:* ${r.receiver}\n` +
@@ -1017,9 +1183,8 @@
       openWhatsAppModal(msg);
     }
 
-    // 2. واجهة المصاريف (المعمل، السحوبات، اكرامية كربلاء، وأي أيقونة جديدة)
     function renderExpenseView(container, cat) {
-      const records = appData.records.filter(r => r.category === cat.id).reverse();
+      const records = [...getViewedRecords()].filter(r => r.category === cat.id).reverse();
       const isSide = cat.id === 'side';
       const isKarbala = cat.id === 'karbala';
 
@@ -1104,7 +1269,7 @@
         return;
       }
 
-      appData.records.push({
+      getViewedRecords().push({
         id: 'rec_' + Date.now(),
         category: catId,
         target,
@@ -1119,34 +1284,48 @@
       renderExpenseView(document.getElementById('tab-content'), cat);
     }
 
-    // 3. واجهة الباقي في القاصة
-    function renderSafeView(container) {
-      const totalIncome = appData.records
+    function calculatePeriodTotals(periodKey) {
+      const recs = (appData.periods[periodKey] && appData.periods[periodKey].records) || [];
+      const totalIncome = recs
         .filter(r => r.category === 'income')
         .reduce((sum, r) => sum + Number(r.amount), 0);
 
       const expenseCats = getAllCategories().filter(c => c.type === 'expense');
       let totalExpenses = 0;
+      const catSums = {};
 
-      const breakdownHtml = expenseCats.map(cat => {
-        const sum = appData.records
+      expenseCats.forEach(cat => {
+        const s = recs
           .filter(r => r.category === cat.id)
-          .reduce((s, r) => s + Number(r.amount), 0);
-        totalExpenses += sum;
-        return `
-          <div class="summary-item">
-            <span style="font-weight:800;">${cat.title}</span>
-            <span style="font-weight:900; color:#b45309;">- ${formatMoney(sum)}</span>
-          </div>
-        `;
-      }).join('');
+          .reduce((a, b) => a + Number(b.amount), 0);
+        catSums[cat.id] = s;
+        totalExpenses += s;
+      });
 
-      const remaining = totalIncome - totalExpenses;
+      return {
+        totalIncome,
+        totalExpenses,
+        remaining: totalIncome - totalExpenses,
+        expenseCats,
+        catSums
+      };
+    }
+
+    function renderSafeView(container) {
+      const t = calculatePeriodTotals(viewedPeriod);
+      const isCurrent = viewedPeriod === appData.currentPeriod;
+
+      const breakdownHtml = t.expenseCats.map(cat => `
+        <div class="summary-item">
+          <span style="font-weight:800;">${cat.title}</span>
+          <span style="font-weight:900; color:#b45309;">- ${formatMoney(t.catSums[cat.id] || 0)}</span>
+        </div>
+      `).join('');
 
       container.innerHTML = `
         <div class="safe-hero">
-          <div class="safe-label">الباقي الصافي في القاصة</div>
-          <div class="safe-amount">${formatMoney(remaining)}</div>
+          <div class="safe-label">الباقي في القاصة — ${formatPeriodLabel(viewedPeriod)}</div>
+          <div class="safe-amount">${formatMoney(t.remaining)}</div>
           <div style="font-size:0.82rem; opacity:0.9;">آخر تحديث: ${getNow12Hour()}</div>
         </div>
 
@@ -1154,29 +1333,100 @@
           <h4 style="font-weight:900; margin-bottom:12px;">تفاصيل الجرد المالي</h4>
           <div class="summary-item" style="background:#ecfdf5; border-color:#6ee7b7;">
             <span style="font-weight:900; color:#064e3b;">مجموع الفلوس الواردة</span>
-            <span style="font-weight:900; color:#059669;">+ ${formatMoney(totalIncome)}</span>
+            <span style="font-weight:900; color:#059669;">+ ${formatMoney(t.totalIncome)}</span>
           </div>
           ${breakdownHtml}
           <div class="summary-item" style="background:#f9fafb; border-top:2px solid #059669;">
             <span style="font-weight:900;">مجموع المصاريف الكلي</span>
-            <span style="font-weight:900; color:#dc2626;">- ${formatMoney(totalExpenses)}</span>
+            <span style="font-weight:900; color:#dc2626;">- ${formatMoney(t.totalExpenses)}</span>
           </div>
 
-          <button class="btn btn-whatsapp" style="margin-top:14px;" onclick="sendSafeReportWhatsApp(${totalIncome}, ${totalExpenses}, ${remaining})">
+          <button class="btn btn-whatsapp" style="margin-top:12px;" onclick="sendSafeReportWhatsApp(${t.totalIncome}, ${t.totalExpenses}, ${t.remaining})">
             إرسال جرد القاصة بالواتساب
           </button>
+
+          <button class="btn btn-outline" style="margin-top:8px;" onclick="exportExcelFile()">
+            نقل وتصدير إلى ملف Excel
+          </button>
+
+          ${isCurrent ? `
+            <button class="btn btn-primary" style="margin-top:10px; background:linear-gradient(135deg,#0f766e,#064e3b);" onclick="openCloseMonthModal(${t.remaining})">
+              إغلاق الشهر وترحيل الختامي للشهر الجديد
+            </button>
+          ` : ''}
         </div>
       `;
     }
 
+    function openCloseMonthModal(closingBalance) {
+      const [yStr, mStr] = appData.currentPeriod.split('-');
+      let year = parseInt(yStr, 10);
+      let month = parseInt(mStr, 10) + 1;
+      if (month > 12) {
+        month = 1;
+        year += 1;
+      }
+
+      document.getElementById('next-year-input').value = year;
+      const sel = document.getElementById('next-month-input');
+      sel.innerHTML = MONTH_NAMES.map((name, idx) => {
+        const mNum = idx + 1;
+        return `<option value="${String(mNum).padStart(2, '0')}" ${mNum === month ? 'selected' : ''}>${mNum} - ${name}</option>`;
+      }).join('');
+
+      openModal('close-month-modal');
+    }
+
+    function confirmCloseAndStartNextMonth() {
+      const newYear = parseInt(document.getElementById('next-year-input').value, 10);
+      const newMonth = document.getElementById('next-month-input').value;
+
+      if (!newYear || newYear < 2000 || newYear > 2100) {
+        showToast('يرجى إدخال سنة صحيحة');
+        return;
+      }
+
+      const currentTotals = calculatePeriodTotals(appData.currentPeriod);
+      const closingAmount = currentTotals.remaining;
+      const nextPeriodKey = `${newYear}-${newMonth}`;
+
+      if (!appData.periods[nextPeriodKey]) {
+        appData.periods[nextPeriodKey] = { records: [] };
+      }
+
+      if (closingAmount > 0) {
+        const openingRecord = {
+          id: 'rec_open_' + Date.now(),
+          category: 'income',
+          from: `ختامي ${formatPeriodLabel(appData.currentPeriod)} (رصيد افتتاحي)`,
+          receiver: appData.settings.username,
+          amount: closingAmount,
+          datetime: getNow12Hour(),
+          notes: 'مرحّل تلقائياً كرصيد افتتاحي من الشهر السابق'
+        };
+        appData.periods[nextPeriodKey].records.unshift(openingRecord);
+      }
+
+      appData.currentPeriod = nextPeriodKey;
+      viewedPeriod = nextPeriodKey;
+      saveData();
+
+      closeModal('close-month-modal');
+      renderPeriodSelector();
+      openTab('income');
+      showToast(`بدأ ${formatPeriodLabel(nextPeriodKey)} وتم ترحيل الختامي (${formatMoney(closingAmount)})`);
+    }
+
     function sendSafeReportWhatsApp(inc, exp, rem) {
       const expenseCats = getAllCategories().filter(c => c.type === 'expense');
+      const recs = getViewedRecords();
       let lines = expenseCats.map(cat => {
-        const s = appData.records.filter(r => r.category === cat.id).reduce((a, b) => a + Number(b.amount), 0);
+        const s = recs.filter(r => r.category === cat.id).reduce((a, b) => a + Number(b.amount), 0);
         return `• ${cat.title}: ${formatMoney(s)}`;
       }).join('\n');
 
       const msg = `*${appData.settings.appName} - جرد القاصة*\n` +
+                  `الشهر: ${formatPeriodLabel(viewedPeriod)}\n` +
                   `التاريخ: ${getNow12Hour()}\n` +
                   `------------------\n` +
                   `✅ *مجموع الوارد:* ${formatMoney(inc)}\n` +
@@ -1186,7 +1436,6 @@
       openWhatsAppModal(msg);
     }
 
-    // 4. واجهة الضبط الشاملة
     function renderSettingsView(container) {
       container.innerHTML = `
         <div class="embroidered-box section-card">
@@ -1238,9 +1487,10 @@
         </div>
 
         <div class="embroidered-box section-card">
-          <h4 style="font-weight:900; margin-bottom:10px;">إدارة البيانات والشهر الجديد</h4>
-          <button class="btn btn-outline" style="margin-bottom:8px;" onclick="exportCSV()">تصدير جميع الحركات إلى ملف Excel (CSV)</button>
-          <button class="btn btn-danger" onclick="resetMonth()">تصفير جميع القيود (بدء شهر جديد)</button>
+          <h4 style="font-weight:900; margin-bottom:10px;">إدارة الأشهر وملفات Excel</h4>
+          <button class="btn btn-outline" style="margin-bottom:8px;" onclick="exportExcelFile()">نقل وتصدير بيانات الشهر إلى Excel</button>
+          <button class="btn btn-primary" style="margin-bottom:8px; background:linear-gradient(135deg,#0f766e,#064e3b);" onclick="openCloseMonthModal(calculatePeriodTotals(appData.currentPeriod).remaining)">إغلاق الشهر الحالي وترحيل الختامي</button>
+          <button class="btn btn-danger" onclick="clearCurrentPeriodRecords()">تفريغ قيود الشهر المعروض فقط</button>
         </div>
       `;
     }
@@ -1284,7 +1534,6 @@
       renderSettingsView(document.getElementById('tab-content'));
     }
 
-    // إدارة الأيقونات المخصصة والحذف والتصدير
     function openModal(id) {
       document.getElementById(id).classList.add('open');
     }
@@ -1310,7 +1559,9 @@
     function deleteCustomCategory(catId) {
       if (!confirm('هل تريد حذف هذه الأيقونة وجميع سجلاتها؟')) return;
       appData.customCategories = appData.customCategories.filter(c => c.id !== catId);
-      appData.records = appData.records.filter(r => r.category !== catId);
+      Object.keys(appData.periods).forEach(k => {
+        appData.periods[k].records = appData.periods[k].records.filter(r => r.category !== catId);
+      });
       saveData();
       openTab('income');
       showToast('تم حذف الأيقونة');
@@ -1318,7 +1569,8 @@
 
     function deleteRecord(recId) {
       if (!confirm('هل أنت متأكد من حذف هذا القيد؟')) return;
-      appData.records = appData.records.filter(r => r.id !== recId);
+      const list = getViewedRecords();
+      appData.periods[viewedPeriod].records = list.filter(r => r.id !== recId);
       saveData();
       openTab(currentTab);
       showToast('تم حذف القيد');
@@ -1345,32 +1597,79 @@
       closeModal('wa-modal');
     }
 
-    function exportCSV() {
+    // تصدير ملف Excel (.xls) منسق وجاهز للفتح مباشرة في Excel
+    function exportExcelFile() {
       const cats = getAllCategories();
-      let csv = '\uFEFFالقسم,الجهة / المستلم,المبلغ,التاريخ والوقت,السبب / ملاحظات\n';
-      appData.records.forEach(r => {
+      const recs = getViewedRecords();
+      const totals = calculatePeriodTotals(viewedPeriod);
+
+      let rowsHtml = recs.map(r => {
         const catObj = cats.find(c => c.id === r.category);
         const catName = catObj ? catObj.title : r.category;
         const who = r.category === 'income' ? `من: ${r.from} | بيد: ${r.receiver}` : r.target;
         const note = [r.reason, r.notes].filter(Boolean).join(' - ');
-        csv += `"${catName}","${who}","${r.amount}","${r.datetime}","${note}"\n`;
-      });
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const signedAmount = r.category === 'income' ? Number(r.amount) : -Number(r.amount);
+        return `
+          <tr>
+            <td>${catName}</td>
+            <td>${who}</td>
+            <td>${signedAmount}</td>
+            <td>${r.datetime}</td>
+            <td>${note}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const tableHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="UTF-8"></head>
+        <body dir="rtl">
+          <table border="1">
+            <tr><th colspan="5">${appData.settings.appName} - كشف حساب ${formatPeriodLabel(viewedPeriod)}</th></tr>
+            <tr>
+              <th>القسم</th>
+              <th>الجهة / المستلم</th>
+              <th>المبلغ (${appData.settings.currency})</th>
+              <th>التاريخ والوقت</th>
+              <th>السبب / ملاحظات</th>
+            </tr>
+            ${rowsHtml}
+            <tr>
+              <th colspan="2">مجموع الوارد</th>
+              <th>${totals.totalIncome}</th>
+              <th colspan="2"></th>
+            </tr>
+            <tr>
+              <th colspan="2">مجموع المصاريف</th>
+              <th>${-totals.totalExpenses}</th>
+              <th colspan="2"></th>
+            </tr>
+            <tr>
+              <th colspan="2">الباقي في القاصة (الختامي)</th>
+              <th>${totals.remaining}</th>
+              <th colspan="2"></th>
+            </tr>
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(['\ufeff' + tableHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = `${appData.settings.appName}_${new Date().toISOString().slice(0,10)}.csv`;
+      link.download = `${appData.settings.appName}_${viewedPeriod}.xls`;
       link.click();
+      showToast('تم تصدير ملف Excel بنجاح');
     }
 
-    function resetMonth() {
-      if (!confirm('تحذير: سيتم مسح جميع القيود والبدء بشهر جديد، هل أنت متأكد؟')) return;
-      appData.records = [];
+    function clearCurrentPeriodRecords() {
+      if (!confirm(`تحذير: سيتم مسح جميع قيود (${formatPeriodLabel(viewedPeriod)}) فقط، هل أنت متأكد؟`)) return;
+      appData.periods[viewedPeriod].records = [];
       saveData();
       openTab('safe');
-      showToast('تم تصفير القاصة لبدء شهر جديد');
+      showToast('تم تفريغ قيود الشهر المحدد');
     }
 
-    // التشغيل الأولي
     initApp();
   </script>
 </body>
