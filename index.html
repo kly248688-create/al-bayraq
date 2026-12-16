@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="معمل البيرق" />
+  <title>معمل البيرق | نظام القاصة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    // توليد أيقونة التطبيق وملف Manifest تلقائياً ليعمل كتطبيق هاتف مستقل PWA
+    (function () {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#059669"/>
+            <stop offset="100%" stop-color="#065f46"/>
+          </linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="110" fill="url(#g)"/>
+        <rect x="28" y="28" width="456" height="456" rx="88" fill="none" stroke="#a7f3d0" stroke-width="6" stroke-dasharray="14 10"/>
+        <text x="256" y="285" font-family="sans-serif" font-size="160" font-weight="bold" fill="#ffffff" text-anchor="middle">البيرق</text>
+      </svg>`;
+      const iconUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgIcon)));
+      const linkApple = document.createElement('link');
+      linkApple.rel = 'apple-touch-icon';
+      linkApple.href = iconUrl;
+      document.head.appendChild(linkApple);
+
+      const manifest = {
+        name: 'معمل البيرق - نظام القاصة',
+        short_name: 'معمل البيرق',
+        start_url: './',
+        display: 'standalone',
+        background_color: '#f8faf9',
+        theme_color: '#065f46',
+        dir: 'rtl',
+        lang: 'ar',
+        icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const linkManifest = document.createElement('link');
+      linkManifest.rel = 'manifest';
+      linkManifest.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(linkManifest);
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #f6f9f7;
+      --surface: #ffffff;
+      --surface-soft: #f0f7f4;
+      --green-main: #059669;
+      --green-dark: #064e3b;
+      --green-mid: #047857;
+      --green-light: #d1fae5;
+      --green-border: #a7f3d0;
+      --text-main: #111827;
+      --text-muted: #4b5563;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --shadow: 0 4px 20px rgba(6, 78, 59, 0.06);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 92px;
+      background-image: radial-gradient(#d1fae5 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    /* زخرفة وتطريز إسلامي/هندسي خفيف */
+    .embroidered-box {
+      position: relative;
+      background: var(--surface);
+      border: 1.5px solid var(--green-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .embroidered-box::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border: 1px dashed rgba(5, 150, 105, 0.28);
+      border-radius: calc(var(--radius) - 4px);
+      pointer-events: none;
+    }
+
+    .embroidered-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      border: 1.5px solid #6ee7b7;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--green-dark);
+      position: relative;
+      flex-shrink: 0;
+      box-shadow: inset 0 0 0 3px #ffffff;
+    }
+
+    .embroidered-icon svg {
+      width: 24px;
+      height: 24px;
+      stroke: var(--green-mid);
+      stroke-width: 2.1;
+      fill: none;
+    }
+
+    /* شاشة تسجيل الدخول */
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(160deg, #ffffff 0%, #ecfdf5 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      padding: 30px 24px;
+      text-align: center;
+    }
+
+    .login-emblem {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 14px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #059669, #064e3b);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 25px rgba(5, 150, 105, 0.25), inset 0 0 0 4px rgba(255,255,255,0.22);
+    }
+
+    .login-title {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .login-sub {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
+    /* الهيدر العلوي */
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1.5px solid var(--green-border);
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.03);
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 0.76rem;
+      color: var(--green-mid);
+      font-weight: 700;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1.5px solid var(--green-border);
+      background: var(--surface-soft);
+      color: var(--green-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    /* شريط الأيقونات الرئيسية */
+    .tabs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .tab-card {
+      background: var(--surface);
+      border: 1.5px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      position: relative;
+    }
+
+    .tab-card.active {
+      background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%);
+      border-color: var(--green-main);
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.14);
+      transform: translateY(-2px);
+    }
+
+    .tab-card.active .embroidered-icon {
+      background: linear-gradient(135deg, #059669, #047857);
+      border-color: #064e3b;
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.3);
+    }
+
+    .tab-card.active .embroidered-icon svg {
+      stroke: #ffffff;
+    }
+
+    .tab-label {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .tab-add {
+      border-style: dashed;
+      border-color: var(--green-main);
+      background: #f0fdf4;
+    }
+
+    /* النماذج والحقول */
+    .section-card {
+      padding: 18px 16px;
+      margin-bottom: 16px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--green-border);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+      text-align: right;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-control:focus {
+      border-color: var(--green-main);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12);
+    }
+
+    .form-control[readonly] {
+      background: #f3f4f6;
+      color: var(--text-muted);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 13px;
+      border: none;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s, opacity 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #059669, #047857);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+    }
+
+    .btn-whatsapp {
+      background: #16a34a;
+      color: #ffffff;
+      margin-top: 8px;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--green-dark);
+      border: 1.5px solid var(--green-main);
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    /* بطاقة الباقي في القاصة */
+    .safe-hero {
+      background: linear-gradient(135deg, #065f46 0%, #047857 100%);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 24px rgba(6, 95, 70, 0.22);
+    }
+
+    .safe-hero::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border: 1.5px dashed rgba(255, 255, 255, 0.35);
+      border-radius: 14px;
+      pointer-events: none;
+    }
+
+    .safe-label {
+      font-size: 0.95rem;
+      font-weight: 700;
+      opacity: 0.92;
+    }
+
+    .safe-amount {
+      font-size: 2rem;
+      font-weight: 900;
+      margin: 6px 0;
+      letter-spacing: 0.5px;
+    }
+
+    .summary-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      margin-bottom: 8px;
+    }
+
+    /* سجل الحركات */
+    .record-card {
+      background: #ffffff;
+      border: 1.5px solid #e5e7eb;
+      border-right: 5px solid var(--green-main);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .record-card.expense {
+      border-right-color: #d97706;
+    }
+
+    .record-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .record-title {
+      font-weight: 900;
+      font-size: 0.98rem;
+      color: var(--text-main);
+    }
+
+    .record-amount {
+      font-weight: 900;
+      font-size: 1rem;
+      color: var(--green-mid);
+      background: #ecfdf5;
+      padding: 2px 10px;
+      border-radius: 99px;
+    }
+
+    .record-card.expense .record-amount {
+      color: #b45309;
+      background: #fef3c7;
+    }
+
+    .record-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .record-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #f3f4f6;
+    }
+
+    .mini-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    /* الشريط السفلي للهاتف */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1.5px solid var(--green-border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px;
+      z-index: 150;
+      box-shadow: 0 -4px 16px rgba(0,0,0,0.04);
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: 10px;
+    }
+
+    .nav-item.active {
+      color: var(--green-main);
+      background: #ecfdf5;
+    }
+
+    /* النوافذ المنبثقة */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.55);
+      z-index: 500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 430px;
+      padding: 20px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .toast {
+      position: fixed;
+      top: 75px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #064e3b;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      z-index: 9999;
+      display: none;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- إشعار منبثق -->
+  <div id="toast" class="toast"></div>
+
+  <!-- شاشة تسجيل الدخول -->
+  <div id="login-screen">
+    <div class="embroidered-box login-card">
+      <div class="login-emblem">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/>
+          <path d="M9 12l2 2 4-4"/>
+        </svg>
+      </div>
+      <h1 class="login-title" id="login-app-title">معمل البيرق</h1>
+      <p class="login-sub">نظام متابعة القاصة والحركة المالية</p>
+
+      <div class="form-group">
+        <label class="form-label">اسم المستخدم</label>
+        <input type="text" id="login-user" class="form-control" placeholder="أدخل اسم المستخدم" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">رمز الدخول</label>
+        <div style="position:relative;">
+          <input type="password" id="login-pass" class="form-control" placeholder="أدخل رمز الدخول" />
+          <button type="button" onclick="togglePassVisibility()" style="position:absolute; left:10px; top:50%; transform:translateY(-50%); background:none; border:none; color:#059669; font-weight:800; cursor:pointer; font-size:0.8rem;">إظهار</button>
+        </div>
+      </div>
+
+      <p id="login-error" style="color:#dc2626; font-size:0.84rem; font-weight:800; margin-bottom:10px; display:none;">اسم المستخدم أو رمز الدخول غير صحيح!</p>
+
+      <button class="btn btn-primary" onclick="attemptLogin()">دخول إلى النظام</button>
+    </div>
+  </div>
+
+  <!-- الواجهة الرئيسية للتطبيق -->
+  <div id="main-app" class="hidden">
+    <header class="app-header">
+      <div class="brand-wrap">
+        <div class="embroidered-icon" style="width:42px; height:42px;">
+          <svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/></svg>
+        </div>
+        <div>
+          <div class="brand-title" id="header-app-name">معمل البيرق</div>
+          <div class="brand-sub">أهلاً، <span id="header-username">احسان</span></div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" onclick="openTab('settings')" title="الضبط">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+        <button class="icon-btn" onclick="logout()" title="قفل التطبيق" style="background:#fef2f2; border-color:#fecaca; color:#dc2626;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="container">
+      <!-- شبكة الأيقونات -->
+      <div id="icons-grid" class="tabs-grid"></div>
+
+      <!-- محتوى القسم المختار -->
+      <div id="tab-content"></div>
+    </div>
+
+    <!-- الشريط السفلي للهاتف -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" id="nav-income" onclick="openTab('income')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+        <span>الوارد</span>
+      </button>
+      <button class="nav-item" id="nav-factory" onclick="openTab('factory')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/></svg>
+        <span>المعمل</span>
+      </button>
+      <button class="nav-item" id="nav-safe" onclick="openTab('safe')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>القاصة</span>
+      </button>
+      <button class="nav-item" id="nav-settings" onclick="openTab('settings')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>الضبط</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- نافذة إضافة أيقونة جديدة -->
+  <div id="new-cat-modal" class="modal-backdrop">
+    <div class="embroidered-box modal-box">
+      <h3 style="font-size:1.1rem; font-weight:900; margin-bottom:12px;">إضافة أيقونة مصاريف جديدة</h3>
+      <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">سيتم طرح مبالغ هذه الأيقونة تلقائياً من مبلغ الوارد في القاصة.</p>
+      <div class="form-group">
+        <label class="form-label">اسم الأيقونة (مثلاً: وقود، صيانة، رواتب)</label>
+        <input type="text" id="new-cat-name" class="form-control" placeholder="اكتب اسم الأيقونة..." />
+      </div>
+      <div class="row-2" style="margin-top:14px;">
+        <button class="btn btn-primary" onclick="createCustomCategory()">إضافة الأيقونة</button>
+        <button class="btn btn-outline" onclick="closeModal('new-cat-modal')">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة إرسال واتساب -->
+  <div id="wa-modal" class="modal-backdrop">
+    <div class="embroidered-box modal-box">
+      <h3 style="font-size:1.1rem; font-weight:900; margin-bottom:10px;">إرسال إشعار عبر واتساب</h3>
+      <div class="form-group">
+        <label class="form-label">اختر من الأسماء المحفوظة</label>
+        <select id="wa-saved-contacts" class="form-control" onchange="selectSavedContact()">
+          <option value="">-- اختر اسم أو اكتب رقم أدناه --</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">رقم الواتساب (مع رمز الدولة، مثلاً 964770...)</label>
+        <input type="tel" id="wa-phone-input" class="form-control" placeholder="9647700000000" dir="ltr" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">نص الرسالة</label>
+        <textarea id="wa-message-text" class="form-control" rows="5"></textarea>
+      </div>
+      <div class="row-2">
+        <button class="btn btn-whatsapp" onclick="sendWhatsAppNow()">إرسال الآن</button>
+        <button class="btn btn-outline" onclick="closeModal('wa-modal')">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // البيانات الافتراضية والإعدادات
+    const STORAGE_KEY = 'al_bayraq_app_v2';
+    const defaultData = {
+      settings: {
+        appName: 'معمل البيرق',
+        username: 'احسان',
+        password: '*999$',
+        currency: 'د.ع',
+        contacts: [
+          { name: 'الإدارة', phone: '9647700000000' }
+        ]
+      },
+      customCategories: [],
+      records: []
+    };
+
+    let appData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultData;
+    if (!appData.settings) appData.settings = defaultData.settings;
+    if (!appData.customCategories) appData.customCategories = [];
+    if (!appData.records) appData.records = [];
+
+    let currentTab = 'income';
+    let clockInterval = null;
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 2600);
+    }
+
+    // تنسيق التاريخ والوقت بنظام 12 ساعة (ص / م)
+    function getNow12Hour() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      let hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'م' : 'ص';
+      hours = hours % 12;
+      hours = hours ? hours : 12;
+      return `${yyyy}/${mm}/${dd} - ${String(hours).padStart(2, '0')}:${minutes} ${ampm}`;
+    }
+
+    function formatMoney(num) {
+      return Number(num || 0).toLocaleString('en-US') + ' ' + (appData.settings.currency || 'د.ع');
+    }
+
+    // تسجيل الدخول
+    function togglePassVisibility() {
+      const inp = document.getElementById('login-pass');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function attemptLogin() {
+      const u = document.getElementById('login-user').value.trim();
+      const p = document.getElementById('login-pass').value;
+      if (u === appData.settings.username && p === appData.settings.password) {
+        sessionStorage.setItem('bayraq_auth', '1');
+        document.getElementById('login-error').style.display = 'none';
+        initApp();
+      } else {
+        document.getElementById('login-error').style.display = 'block';
+      }
+    }
+
+    function logout() {
+      sessionStorage.removeItem('bayraq_auth');
+      document.getElementById('main-app').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('login-pass').value = '';
+    }
+
+    function initApp() {
+      document.getElementById('login-app-title').textContent = appData.settings.appName;
+      document.getElementById('header-app-name').textContent = appData.settings.appName;
+      document.getElementById('header-username').textContent = appData.settings.username;
+      document.title = appData.settings.appName;
+
+      if (sessionStorage.getItem('bayraq_auth') === '1') {
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('main-app').classList.remove('hidden');
+        renderIconsGrid();
+        openTab(currentTab);
+      }
+    }
+
+    // الأيقونات الأساسية والمخصصة
+    function getAllCategories() {
+      const base = [
+        {
+          id: 'income',
+          title: 'الفلوس الواردة',
+          type: 'income',
+          svg: '<path d="M12 3v18M5 14l7 7 7-7"/><rect x="3" y="3" width="18" height="4" rx="1"/>'
+        },
+        {
+          id: 'factory',
+          title: 'مصاريف المعمل',
+          type: 'expense',
+          svg: '<path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/><path d="M9 11h1M9 15h1"/>'
+        },
+        {
+          id: 'side',
+          title: 'سحوبات جانبية',
+          type: 'expense',
+          svg: '<path d="M17 9V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/><path d="M21 12H9m9-3l3 3-3 3"/>'
+        },
+        {
+          id: 'karbala',
+          title: 'اكرامية سواق كربلاء',
+          type: 'expense',
+          svg: '<rect x="1" y="6" width="15" height="10" rx="2"/><path d="M16 10h4l3 3v3h-7v-6z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>'
+        },
+        {
+          id: 'safe',
+          title: 'الباقي في القاصة',
+          type: 'safe',
+          svg: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="12" cy="12" r="3.5"/><path d="M12 8.5v7M8.5 12h7"/>'
+        }
+      ];
+
+      const custom = appData.customCategories.map(c => ({
+        id: c.id,
+        title: c.title,
+        type: 'expense',
+        isCustom: true,
+        svg: '<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>'
+      }));
+
+      return [...base.slice(0, 4), ...custom, base[4]];
+    }
+
+    function renderIconsGrid() {
+      const grid = document.getElementById('icons-grid');
+      const cats = getAllCategories();
+      let html = cats.map(cat => `
+        <div class="tab-card ${currentTab === cat.id ? 'active' : ''}" onclick="openTab('${cat.id}')">
+          <div class="embroidered-icon">
+            <svg viewBox="0 0 24 24">${cat.svg}</svg>
+          </div>
+          <div class="tab-label">${cat.title}</div>
+        </div>
+      `).join('');
+
+      html += `
+        <div class="tab-card tab-add" onclick="openModal('new-cat-modal')">
+          <div class="embroidered-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          </div>
+          <div class="tab-label" style="color:var(--green-mid);">+ أيقونة جديدة</div>
+        </div>
+      `;
+      grid.innerHTML = html;
+    }
+
+    function openTab(tabId) {
+      currentTab = tabId;
+      renderIconsGrid();
+
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      const navEl = document.getElementById('nav-' + tabId);
+      if (navEl) navEl.classList.add('active');
+
+      if (clockInterval) clearInterval(clockInterval);
+      const container = document.getElementById('tab-content');
+
+      if (tabId === 'income') {
+        renderIncomeView(container);
+      } else if (tabId === 'safe') {
+        renderSafeView(container);
+      } else if (tabId === 'settings') {
+        renderSettingsView(container);
+      } else {
+        const cat = getAllCategories().find(c => c.id === tabId);
+        if (cat) renderExpenseView(container, cat);
+      }
+    }
+
+    function startLiveClock(inputId) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      el.value = getNow12Hour();
+      clockInterval = setInterval(() => {
+        const target = document.getElementById(inputId);
+        if (target) target.value = getNow12Hour();
+      }, 10000);
+    }
+
+    // 1. واجهة الفلوس الواردة
+    function renderIncomeView(container) {
+      const records = appData.records.filter(r => r.category === 'income').reverse();
+      container.innerHTML = `
+        <div class="embroidered-box section-card">
+          <div class="section-header">
+            <div class="section-title">
+              <div class="embroidered-icon" style="width:36px;height:36px;">
+                <svg viewBox="0 0 24 24"><path d="M12 3v18M5 14l7 7 7-7"/></svg>
+              </div>
+              <span>تسجيل فلوس واردة</span>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="form-group">
+              <label class="form-label">واردة من يم منو؟</label>
+              <input type="text" id="inc-from" class="form-control" placeholder="اسم الجهة أو الشخص" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">بيد منو استلمها؟</label>
+              <input type="text" id="inc-receiver" class="form-control" value="${appData.settings.username}" />
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="form-group">
+              <label class="form-label">المبلغ</label>
+              <input type="number" id="inc-amount" class="form-control" placeholder="0" inputmode="numeric" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">الوقت والتاريخ (تلقائي)</label>
+              <input type="text" id="inc-datetime" class="form-control" readonly />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">ملاحظات (إن وجد)</label>
+            <input type="text" id="inc-notes" class="form-control" placeholder="تفاصيل إضافية..." />
+          </div>
+
+          <button class="btn btn-primary" onclick="saveIncome(false)">حفظ المبلغ الوارد</button>
+          <button class="btn btn-whatsapp" onclick="saveIncome(true)">حفظ وإرسال عبر واتساب</button>
+        </div>
+
+        <h4 style="margin:12px 4px; font-weight:900;">سجل الواردات (${records.length})</h4>
+        ${records.length === 0 ? '<p style="text-align:center;color:var(--text-muted);padding:20px;">لا توجد مبالغ واردة مسجلة بعد.</p>' : records.map(r => `
+          <div class="record-card">
+            <div class="record-top">
+              <span class="record-title">من: ${r.from}</span>
+              <span class="record-amount">+ ${formatMoney(r.amount)}</span>
+            </div>
+            <div class="record-meta">
+              <div><strong>المستلم:</strong> ${r.receiver}</div>
+              <div><strong>الوقت:</strong> ${r.datetime}</div>
+              ${r.notes ? `<div><strong>ملاحظات:</strong> ${r.notes}</div>` : ''}
+            </div>
+            <div class="record-actions">
+              <button class="mini-btn" style="color:#16a34a;border-color:#86efac;" onclick="prepareWhatsAppIncome('${r.id}')">إرسال واتساب</button>
+              <button class="mini-btn" style="color:#dc2626;border-color:#fecaca;" onclick="deleteRecord('${r.id}')">حذف</button>
+            </div>
+          </div>
+        `).join('')}
+      `;
+      startLiveClock('inc-datetime');
+    }
+
+    function saveIncome(openWa) {
+      const from = document.getElementById('inc-from').value.trim();
+      const receiver = document.getElementById('inc-receiver').value.trim();
+      const amount = parseFloat(document.getElementById('inc-amount').value);
+      const datetime = getNow12Hour();
+      const notes = document.getElementById('inc-notes').value.trim();
+
+      if (!from || !receiver || isNaN(amount) || amount <= 0) {
+        showToast('يرجى إدخال الجهة والمستلم والمبلغ بشكل صحيح');
+        return;
+      }
+
+      const rec = {
+        id: 'rec_' + Date.now(),
+        category: 'income',
+        from,
+        receiver,
+        amount,
+        datetime,
+        notes
+      };
+      appData.records.push(rec);
+      saveData();
+      showToast('تم حفظ المبلغ الوارد بنجاح');
+      renderIncomeView(document.getElementById('tab-content'));
+
+      if (openWa) {
+        prepareWhatsAppIncome(rec.id);
+      }
+    }
+
+    function prepareWhatsAppIncome(recId) {
+      const r = appData.records.find(x => x.id === recId);
+      if (!r) return;
+      const msg = `*${appData.settings.appName} - إشعار قبض وارد*\n` +
+                  `• *وارد من:* ${r.from}\n` +
+                  `• *المبلغ:* ${formatMoney(r.amount)}\n` +
+                  `• *المستلم:* ${r.receiver}\n` +
+                  `• *التاريخ والوقت:* ${r.datetime}` +
+                  (r.notes ? `\n• *ملاحظات:* ${r.notes}` : '');
+      openWhatsAppModal(msg);
+    }
+
+    // 2. واجهة المصاريف (المعمل، السحوبات، اكرامية كربلاء، وأي أيقونة جديدة)
+    function renderExpenseView(container, cat) {
+      const records = appData.records.filter(r => r.category === cat.id).reverse();
+      const isSide = cat.id === 'side';
+      const isKarbala = cat.id === 'karbala';
+
+      const targetLabel = isKarbala ? 'اسم السائق / رقم السيارة' : 'الوجهة';
+      const secondFieldLabel = isSide ? 'السبب' : 'ملاحظات (إن وجد)';
+
+      container.innerHTML = `
+        <div class="embroidered-box section-card">
+          <div class="section-header">
+            <div class="section-title">
+              <div class="embroidered-icon" style="width:36px;height:36px;">
+                <svg viewBox="0 0 24 24">${cat.svg}</svg>
+              </div>
+              <span>${cat.title}</span>
+            </div>
+            ${cat.isCustom ? `<button class="mini-btn" style="color:#dc2626;" onclick="deleteCustomCategory('${cat.id}')">حذف الأيقونة</button>` : ''}
+          </div>
+
+          <div class="row-2">
+            <div class="form-group">
+              <label class="form-label">${targetLabel}</label>
+              <input type="text" id="exp-target" class="form-control" placeholder="اكتب ${targetLabel}..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label">المبلغ</label>
+              <input type="number" id="exp-amount" class="form-control" placeholder="0" inputmode="numeric" />
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="form-group">
+              <label class="form-label">الوقت والتاريخ (تلقائي)</label>
+              <input type="text" id="exp-datetime" class="form-control" readonly />
+            </div>
+            <div class="form-group">
+              <label class="form-label">${secondFieldLabel}</label>
+              <input type="text" id="exp-reason" class="form-control" placeholder="..." />
+            </div>
+          </div>
+
+          ${isSide ? `
+            <div class="form-group">
+              <label class="form-label">ملاحظات إضافية (إن وجد)</label>
+              <input type="text" id="exp-notes" class="form-control" placeholder="..." />
+            </div>
+          ` : ''}
+
+          <button class="btn btn-primary" onclick="saveExpense('${cat.id}')">حفظ وخصم من القاصة</button>
+        </div>
+
+        <h4 style="margin:12px 4px; font-weight:900;">سجل ${cat.title} (${records.length})</h4>
+        ${records.length === 0 ? '<p style="text-align:center;color:var(--text-muted);padding:20px;">لا توجد قيود مسجلة في هذا القسم.</p>' : records.map(r => `
+          <div class="record-card expense">
+            <div class="record-top">
+              <span class="record-title">${r.target}</span>
+              <span class="record-amount">- ${formatMoney(r.amount)}</span>
+            </div>
+            <div class="record-meta">
+              <div><strong>الوقت:</strong> ${r.datetime}</div>
+              ${r.reason ? `<div><strong>${isSide ? 'السبب' : 'ملاحظات'}:</strong> ${r.reason}</div>` : ''}
+              ${r.notes ? `<div><strong>ملاحظات:</strong> ${r.notes}</div>` : ''}
+            </div>
+            <div class="record-actions">
+              <button class="mini-btn" style="color:#dc2626;border-color:#fecaca;" onclick="deleteRecord('${r.id}')">حذف</button>
+            </div>
+          </div>
+        `).join('')}
+      `;
+      startLiveClock('exp-datetime');
+    }
+
+    function saveExpense(catId) {
+      const target = document.getElementById('exp-target').value.trim();
+      const amount = parseFloat(document.getElementById('exp-amount').value);
+      const datetime = getNow12Hour();
+      const reason = document.getElementById('exp-reason').value.trim();
+      const notesEl = document.getElementById('exp-notes');
+      const notes = notesEl ? notesEl.value.trim() : '';
+
+      if (!target || isNaN(amount) || amount <= 0) {
+        showToast('يرجى إدخال البيانات والمبلغ بشكل صحيح');
+        return;
+      }
+
+      appData.records.push({
+        id: 'rec_' + Date.now(),
+        category: catId,
+        target,
+        amount,
+        datetime,
+        reason,
+        notes
+      });
+      saveData();
+      showToast('تم الحفظ وخصم المبلغ من القاصة');
+      const cat = getAllCategories().find(c => c.id === catId);
+      renderExpenseView(document.getElementById('tab-content'), cat);
+    }
+
+    // 3. واجهة الباقي في القاصة
+    function renderSafeView(container) {
+      const totalIncome = appData.records
+        .filter(r => r.category === 'income')
+        .reduce((sum, r) => sum + Number(r.amount), 0);
+
+      const expenseCats = getAllCategories().filter(c => c.type === 'expense');
+      let totalExpenses = 0;
+
+      const breakdownHtml = expenseCats.map(cat => {
+        const sum = appData.records
+          .filter(r => r.category === cat.id)
+          .reduce((s, r) => s + Number(r.amount), 0);
+        totalExpenses += sum;
+        return `
+          <div class="summary-item">
+            <span style="font-weight:800;">${cat.title}</span>
+            <span style="font-weight:900; color:#b45309;">- ${formatMoney(sum)}</span>
+          </div>
+        `;
+      }).join('');
+
+      const remaining = totalIncome - totalExpenses;
+
+      container.innerHTML = `
+        <div class="safe-hero">
+          <div class="safe-label">الباقي الصافي في القاصة</div>
+          <div class="safe-amount">${formatMoney(remaining)}</div>
+          <div style="font-size:0.82rem; opacity:0.9;">آخر تحديث: ${getNow12Hour()}</div>
+        </div>
+
+        <div class="embroidered-box section-card">
+          <h4 style="font-weight:900; margin-bottom:12px;">تفاصيل الجرد المالي</h4>
+          <div class="summary-item" style="background:#ecfdf5; border-color:#6ee7b7;">
+            <span style="font-weight:900; color:#064e3b;">مجموع الفلوس الواردة</span>
+            <span style="font-weight:900; color:#059669;">+ ${formatMoney(totalIncome)}</span>
+          </div>
+          ${breakdownHtml}
+          <div class="summary-item" style="background:#f9fafb; border-top:2px solid #059669;">
+            <span style="font-weight:900;">مجموع المصاريف الكلي</span>
+            <span style="font-weight:900; color:#dc2626;">- ${formatMoney(totalExpenses)}</span>
+          </div>
+
+          <button class="btn btn-whatsapp" style="margin-top:14px;" onclick="sendSafeReportWhatsApp(${totalIncome}, ${totalExpenses}, ${remaining})">
+            إرسال جرد القاصة بالواتساب
+          </button>
+        </div>
+      `;
+    }
+
+    function sendSafeReportWhatsApp(inc, exp, rem) {
+      const expenseCats = getAllCategories().filter(c => c.type === 'expense');
+      let lines = expenseCats.map(cat => {
+        const s = appData.records.filter(r => r.category === cat.id).reduce((a, b) => a + Number(b.amount), 0);
+        return `• ${cat.title}: ${formatMoney(s)}`;
+      }).join('\n');
+
+      const msg = `*${appData.settings.appName} - جرد القاصة*\n` +
+                  `التاريخ: ${getNow12Hour()}\n` +
+                  `------------------\n` +
+                  `✅ *مجموع الوارد:* ${formatMoney(inc)}\n` +
+                  `${lines}\n` +
+                  `------------------\n` +
+                  `💰 *الباقي في القاصة:* ${formatMoney(rem)}`;
+      openWhatsAppModal(msg);
+    }
+
+    // 4. واجهة الضبط الشاملة
+    function renderSettingsView(container) {
+      container.innerHTML = `
+        <div class="embroidered-box section-card">
+          <div class="section-header">
+            <div class="section-title">
+              <span>إعدادات الحماية والهوية</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">اسم المعمل / التطبيق</label>
+            <input type="text" id="set-appname" class="form-control" value="${appData.settings.appName}" />
+          </div>
+
+          <div class="row-2">
+            <div class="form-group">
+              <label class="form-label">اسم المستخدم للدخول</label>
+              <input type="text" id="set-username" class="form-control" value="${appData.settings.username}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">رمز الدخول السري</label>
+              <input type="text" id="set-password" class="form-control" value="${appData.settings.password}" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">العملة</label>
+            <input type="text" id="set-currency" class="form-control" value="${appData.settings.currency}" />
+          </div>
+
+          <button class="btn btn-primary" onclick="saveSettings()">حفظ التعديلات</button>
+        </div>
+
+        <div class="embroidered-box section-card">
+          <h4 style="font-weight:900; margin-bottom:10px;">أرقام الواتساب السريعة</h4>
+          <div class="row-2" style="margin-bottom:8px;">
+            <input type="text" id="new-contact-name" class="form-control" placeholder="الاسم (مثلاً: أبو علي)" />
+            <input type="tel" id="new-contact-phone" class="form-control" placeholder="964770..." dir="ltr" />
+          </div>
+          <button class="btn btn-outline" onclick="addContact()">+ إضافة رقم للقائمة</button>
+          <div style="margin-top:10px;">
+            ${appData.settings.contacts.map((c, idx) => `
+              <div class="summary-item">
+                <span><strong>${c.name}</strong> (${c.phone})</span>
+                <button class="mini-btn" style="color:#dc2626;" onclick="removeContact(${idx})">حذف</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="embroidered-box section-card">
+          <h4 style="font-weight:900; margin-bottom:10px;">إدارة البيانات والشهر الجديد</h4>
+          <button class="btn btn-outline" style="margin-bottom:8px;" onclick="exportCSV()">تصدير جميع الحركات إلى ملف Excel (CSV)</button>
+          <button class="btn btn-danger" onclick="resetMonth()">تصفير جميع القيود (بدء شهر جديد)</button>
+        </div>
+      `;
+    }
+
+    function saveSettings() {
+      const appName = document.getElementById('set-appname').value.trim();
+      const username = document.getElementById('set-username').value.trim();
+      const password = document.getElementById('set-password').value;
+      const currency = document.getElementById('set-currency').value.trim() || 'د.ع';
+
+      if (!appName || !username || !password) {
+        showToast('لا يمكن ترك الاسم أو الرمز فارغاً');
+        return;
+      }
+
+      appData.settings.appName = appName;
+      appData.settings.username = username;
+      appData.settings.password = password;
+      appData.settings.currency = currency;
+      saveData();
+      initApp();
+      showToast('تم حفظ إعدادات النظام بنجاح');
+    }
+
+    function addContact() {
+      const name = document.getElementById('new-contact-name').value.trim();
+      const phone = document.getElementById('new-contact-phone').value.trim().replace(/\s+/g, '');
+      if (!name || !phone) {
+        showToast('أدخل الاسم والرقم');
+        return;
+      }
+      appData.settings.contacts.push({ name, phone });
+      saveData();
+      renderSettingsView(document.getElementById('tab-content'));
+      showToast('تمت إضافة الرقم');
+    }
+
+    function removeContact(idx) {
+      appData.settings.contacts.splice(idx, 1);
+      saveData();
+      renderSettingsView(document.getElementById('tab-content'));
+    }
+
+    // إدارة الأيقونات المخصصة والحذف والتصدير
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function createCustomCategory() {
+      const name = document.getElementById('new-cat-name').value.trim();
+      if (!name) {
+        showToast('اكتب اسم الأيقونة أولاً');
+        return;
+      }
+      const newId = 'cat_' + Date.now();
+      appData.customCategories.push({ id: newId, title: name });
+      saveData();
+      document.getElementById('new-cat-name').value = '';
+      closeModal('new-cat-modal');
+      openTab(newId);
+      showToast('تمت إضافة الأيقونة بنجاح');
+    }
+
+    function deleteCustomCategory(catId) {
+      if (!confirm('هل تريد حذف هذه الأيقونة وجميع سجلاتها؟')) return;
+      appData.customCategories = appData.customCategories.filter(c => c.id !== catId);
+      appData.records = appData.records.filter(r => r.category !== catId);
+      saveData();
+      openTab('income');
+      showToast('تم حذف الأيقونة');
+    }
+
+    function deleteRecord(recId) {
+      if (!confirm('هل أنت متأكد من حذف هذا القيد؟')) return;
+      appData.records = appData.records.filter(r => r.id !== recId);
+      saveData();
+      openTab(currentTab);
+      showToast('تم حذف القيد');
+    }
+
+    function openWhatsAppModal(text) {
+      const sel = document.getElementById('wa-saved-contacts');
+      sel.innerHTML = '<option value="">-- اختر اسم أو اكتب رقم أدناه --</option>' +
+        appData.settings.contacts.map(c => `<option value="${c.phone}">${c.name} (${c.phone})</option>`).join('');
+      document.getElementById('wa-message-text').value = text;
+      openModal('wa-modal');
+    }
+
+    function selectSavedContact() {
+      const val = document.getElementById('wa-saved-contacts').value;
+      if (val) document.getElementById('wa-phone-input').value = val;
+    }
+
+    function sendWhatsAppNow() {
+      const phone = document.getElementById('wa-phone-input').value.trim().replace(/[^0-9]/g, '');
+      const text = encodeURIComponent(document.getElementById('wa-message-text').value);
+      const url = phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`;
+      window.open(url, '_blank');
+      closeModal('wa-modal');
+    }
+
+    function exportCSV() {
+      const cats = getAllCategories();
+      let csv = '\uFEFFالقسم,الجهة / المستلم,المبلغ,التاريخ والوقت,السبب / ملاحظات\n';
+      appData.records.forEach(r => {
+        const catObj = cats.find(c => c.id === r.category);
+        const catName = catObj ? catObj.title : r.category;
+        const who = r.category === 'income' ? `من: ${r.from} | بيد: ${r.receiver}` : r.target;
+        const note = [r.reason, r.notes].filter(Boolean).join(' - ');
+        csv += `"${catName}","${who}","${r.amount}","${r.datetime}","${note}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `${appData.settings.appName}_${new Date().toISOString().slice(0,10)}.csv`;
+      link.click();
+    }
+
+    function resetMonth() {
+      if (!confirm('تحذير: سيتم مسح جميع القيود والبدء بشهر جديد، هل أنت متأكد؟')) return;
+      appData.records = [];
+      saveData();
+      openTab('safe');
+      showToast('تم تصفير القاصة لبدء شهر جديد');
+    }
+
+    // التشغيل الأولي
+    initApp();
+  </script>
+</body>
+</html>
