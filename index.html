@@ -9,76 +9,12 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="معمل البيرق" />
   <title>معمل البيرق | نظام القاصة</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
-  <script>
-    // توليد أيقونة PNG صافية وملف Manifest مستقل بدون علامات خارجية
-    (function () {
-      const canvas = document.createElement('canvas');
-      canvas.width = 512;
-      canvas.height = 512;
-      const ctx = canvas.getContext('2d');
-
-      const grad = ctx.createLinearGradient(0, 0, 512, 512);
-      grad.addColorStop(0, '#059669');
-      grad.addColorStop(1, '#064e3b');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.roundRect(0, 0, 512, 512, 108);
-      ctx.fill();
-
-      ctx.strokeStyle = 'rgba(209, 250, 229, 0.65)';
-      ctx.lineWidth = 6;
-      ctx.setLineDash([14, 10]);
-      ctx.beginPath();
-      ctx.roundRect(24, 24, 464, 464, 88);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 124px Cairo, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('البيرق', 256, 265);
-
-      const pngUrl = canvas.toDataURL('image/png');
-
-      const linkIcon = document.createElement('link');
-      linkIcon.rel = 'icon';
-      linkIcon.type = 'image/png';
-      linkIcon.href = pngUrl;
-      document.head.appendChild(linkIcon);
-
-      const linkApple = document.createElement('link');
-      linkApple.rel = 'apple-touch-icon';
-      linkApple.href = pngUrl;
-      document.head.appendChild(linkApple);
-
-      const manifest = {
-        name: 'معمل البيرق - نظام القاصة',
-        short_name: 'معمل البيرق',
-        id: '/al-bayraq/',
-        start_url: '/al-bayraq/',
-        scope: '/al-bayraq/',
-        display: 'standalone',
-        display_override: ['standalone', 'window-controls-overlay'],
-        background_color: '#f6f9f7',
-        theme_color: '#065f46',
-        dir: 'rtl',
-        lang: 'ar',
-        icons: [
-          { src: pngUrl, sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: pngUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-        ]
-      };
-      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-      const linkManifest = document.createElement('link');
-      linkManifest.rel = 'manifest';
-      linkManifest.href = URL.createObjectURL(manifestBlob);
-      document.head.appendChild(linkManifest);
-    })();
-  </script>
   <style>
     :root {
       --bg: #f6f9f7;
@@ -255,7 +191,6 @@
       padding: 14px;
     }
 
-    /* شريط الشهر والسنة النشط */
     .period-bar {
       background: #ffffff;
       border: 1.5px solid var(--green-border);
@@ -702,7 +637,6 @@
     </header>
 
     <div class="container">
-      <!-- شريط اختيار الشهر والسنة -->
       <div class="period-bar">
         <div class="period-badge">
           <span id="active-period-label">الشهر الحالي:</span>
@@ -714,14 +648,10 @@
         </div>
       </div>
 
-      <!-- شبكة الأيقونات -->
       <div id="icons-grid" class="tabs-grid"></div>
-
-      <!-- محتوى القسم المختار -->
       <div id="tab-content"></div>
     </div>
 
-    <!-- الشريط السفلي للهاتف -->
     <nav class="bottom-nav">
       <button class="nav-item active" id="nav-income" onclick="openTab('income')">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
@@ -808,6 +738,13 @@
   </div>
 
   <script>
+    // تسجيل Service Worker حتى يثبت التطبيق كتطبيق مستقل بدون علامة كروم
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
     const STORAGE_KEY = 'al_bayraq_app_v3';
     const MONTH_NAMES = [
       'يناير (كانون الثاني)', 'فبراير (شباط)', 'مارس (آذار)', 'أبريل (نيسان)',
@@ -1597,7 +1534,6 @@
       closeModal('wa-modal');
     }
 
-    // تصدير ملف Excel (.xls) منسق وجاهز للفتح مباشرة في Excel
     function exportExcelFile() {
       const cats = getAllCategories();
       const recs = getViewedRecords();
